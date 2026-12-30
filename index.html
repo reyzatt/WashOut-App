@@ -13867,7 +13867,7 @@ var $=function(id){return document.getElementById(id)};
 var status=$('woCloudStatus'),msg=$('woCloudMessage'),name=$('woCloudName'),email=$('woCloudEmail'),dot=$('woCloudDot');
 if(!$('woCloudCard'))return;
 /* Isi konfigurasi ini dengan Firebase Web App config milik pemilik WashOut. */
-var WO_FIREBASE_CONFIG=(function(){try{return JSON.parse(localStorage.getItem('washout_firebase_web_config_v1')||'{}')}catch(e){return {}}})();
+var WO_FIREBASE_CONFIG=(function(){try{var c=JSON.parse(localStorage.getItem('washout_firebase_web_config_v1')||'null');if(c&&c.apiKey)return c}catch(e){}return {apiKey:'AIzaSyC6_Y8Yic_R8-Ko4iwIyRQ9EIKFXpcbRQk',authDomain:'washout-cb762.firebaseapp.com',projectId:'washout-cb762',storageBucket:'washout-cb762.firebasestorage.app',messagingSenderId:'488410223333',appId:'1:488410223333:web:93a230b773d31cd03e3a0c'}})();
 var fb=null,auth=null,db=null,storage=null,currentUser=null;
 function say(t){if(msg)msg.textContent=t}
 function readyConfig(){return !!(WO_FIREBASE_CONFIG.apiKey&&WO_FIREBASE_CONFIG.authDomain&&WO_FIREBASE_CONFIG.projectId&&WO_FIREBASE_CONFIG.appId)}
