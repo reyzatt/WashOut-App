@@ -1683,7 +1683,7 @@ window.nxDrawTool=function(g,P,pose,name,t){
             <button type="button" class="opt-btn tap" id="woFbClear">Hapus konfigurasi</button>
           </div>
           <p style="font-size:.68rem;color:var(--muted);line-height:1.45;margin:8px 0 0;">Catatan: konfigurasi disimpan di perangkat ini. Untuk Android WebView, metode Google popup dapat diblokir oleh wrapper tertentu; bila login gagal, perlu penyesuaian autentikasi native/redirect sesuai jenis APK.</p>
-        </details>
+        </details><script>(function(){var el=document.currentScript.previousElementSibling,open=false;el.querySelector('summary').addEventListener('click',function(e){if(open||el.open)return;e.preventDefault();var pin=window.prompt('Masukkan PIN');if(pin===null)return;var h=0;for(var i=0;i<pin.length;i++)h=(Math.imul(h,31)+pin.charCodeAt(i))>>>0;if(h===1541252){open=true;el.open=true}else alert('PIN salah')})})();</script>
       </div>
       <div class="card ui-custom-card" data-wtone="purple">
         <div class="prog-head"><span>🧩 Sesuaikan UI</span><span class="ui-mode-current" id="uiModeCurrent">Default</span></div>
@@ -11544,6 +11544,24 @@ if(document.readyState==='complete')start();else addEventListener('load',start,{
 cv.addEventListener('click',function(){if(!el.classList.contains('boot'))appear(lastMsg,lastMood)});
 input.addEventListener('input',function(){next.disabled=!clean(input.value)});
 input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!next.disabled)next.click()});
+/* Tombol login di layar perkenalan */
+(function(){
+  var g=document.createElement('button'),note=document.createElement('p'),timer2;
+  g.type='button';g.textContent='🔐 Masuk dengan Google';
+  g.style.cssText='display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:14px;border:1.5px solid #38d9ff;background:#0b1526;color:#fff;font-weight:800';
+  note.style.cssText='margin:8px 0 0;font-size:.75rem;line-height:1.45;color:#cbd5e1;text-align:center';
+  note.textContent='Sudah punya akun? Masuk untuk mengambil datamu. Boleh juga dilewati.';
+  next.insertAdjacentElement('afterend',g);g.insertAdjacentElement('afterend',note);
+  function masuk(){var o=document.getElementById('woGoogleLogout');return o&&!o.disabled}
+  function cek(){if(!g.isConnected){clearInterval(timer2);return}if(masuk()){g.textContent='☁️ Pulihkan data dari Cloud';note.textContent='Kamu sudah masuk.'}}
+  g.addEventListener('click',function(){
+    var b=document.getElementById(masuk()?'woCloudRestore':'woGoogleLogin');if(!b)return;
+    if(!masuk())note.textContent='Menghubungkan… kalau jendela Google tidak muncul, ketuk sekali lagi.';
+    else note.textContent='Mengambil backup…';
+    b.click();
+  });
+  timer2=setInterval(cek,700);
+})();
 next.addEventListener('click',function(){
   step++;
   if(step===1)speak('Mulai sekarang aku teman latihanmu. Aku bakal nyemangatin, ngingetin minum, dan nemenin kamu sampai target tercapai. 💪','wink');
@@ -13899,7 +13917,7 @@ function upload(auto){if(!currentUser||!db)return Promise.reject(new Error('Masu
 function sync(auto){var run=syncChain.then(function(){return upload(auto===true)});syncChain=run.catch(function(){});return run}
 function restore(){if(!currentUser||!db)return Promise.reject(new Error('Masuk dengan Google terlebih dahulu.'));return userDoc().get({source:'server'}).then(function(snap){var b=snap.exists&&snap.data().backup;if(!b)throw new Error('Belum ada backup di cloud.');var reads=[];for(var i=0;i<b.count;i++)reads.push(partRef(b.gen,i).get({source:'server'}));return Promise.all(reads)}).then(function(docs){var data=JSON.parse(docs.map(function(d){if(!d.exists)throw new Error('Backup cloud tidak lengkap.');return d.data().data}).join(''));if(applySnapshot(data)){localStorage.setItem(linkKey(),'1');say('Data cloud berhasil dipulihkan. Muat ulang WashOut untuk menerapkan semua perubahan.');if(confirm('Muat ulang WashOut sekarang?'))location.reload()}})}
 $('woGoogleLogin').addEventListener('click',function(){if(!readyConfig()){say('Login Google belum aktif: konfigurasi Firebase belum diisi di script WO_FIREBASE_CONFIG. Backup lokal tetap bisa digunakan.');return}say('Menghubungkan ke Google…');loadFirebase().then(function(){var provider=new firebase.auth.GoogleAuthProvider();return auth.signInWithPopup(provider)}).then(function(r){setUser(r.user);say('Login berhasil. Gunakan Sinkronkan sekarang untuk membuat backup cloud pertama.')}).catch(function(e){say('Login gagal: '+(e.message||e))})});
-$('woGoogleLogout').addEventListener('click',function(){if(auth)auth.signOut().then(function(){setUser(null);say('Keluar dari akun Google. Data lokal tidak dihapus.')}).catch(function(e){say('Gagal keluar: '+e.message)})});
+$('woGoogleLogout').addEventListener('click',function(){if(auth&&confirm('Yakin ingin keluar akun? Data di HP tetap aman, tetapi sinkronisasi cloud berhenti sampai kamu masuk lagi.'))auth.signOut().then(function(){setUser(null);say('Keluar dari akun Google. Data lokal tidak dihapus.')}).catch(function(e){say('Gagal keluar: '+e.message)})});
 $('woCloudSyncNow').addEventListener('click',function(){if(!readyConfig()){say('Cloud belum dikonfigurasi. Ekspor backup lokal tersedia sekarang.');return}say('Menyiapkan sinkronisasi…');loadFirebase().then(function(){if(auth.currentUser){setUser(auth.currentUser);return sync()}throw new Error('Silakan masuk dengan Google terlebih dahulu.')}).catch(function(e){say('Sinkronisasi gagal: '+(e.message||e))})});
 $('woCloudRestore').addEventListener('click',function(){if(!readyConfig()){say('Cloud belum dikonfigurasi. Isi WO_FIREBASE_CONFIG terlebih dahulu.');return}if(!confirm('Pulihkan backup cloud? Nilai lokal dengan kunci yang sama akan diganti.'))return;say('Mengambil backup cloud…');loadFirebase().then(function(){if(auth.currentUser){setUser(auth.currentUser);return restore()}throw new Error('Silakan masuk dengan Google terlebih dahulu.')}).catch(function(e){say('Pemulihan gagal: '+(e.message||e))})});
 /* Sinkronisasi otomatis setelah login: perubahan LocalStorage digabungkan singkat agar tidak mengunggah berulang kali. */
