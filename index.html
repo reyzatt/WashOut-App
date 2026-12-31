@@ -1048,6 +1048,9 @@ body.ui-aura #washoutPersonalGreeting{display:none!important}
 #alGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
 #alTools .opt-btn:not(.active){opacity:.5;text-decoration:line-through}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </head>
 <body class="style-crystal">
 <script>
@@ -1683,7 +1686,16 @@ window.nxDrawTool=function(g,P,pose,name,t){
             <button type="button" class="opt-btn tap" id="woFbClear">Hapus konfigurasi</button>
           </div>
           <p style="font-size:.68rem;color:var(--muted);line-height:1.45;margin:8px 0 0;">Catatan: konfigurasi disimpan di perangkat ini. Untuk Android WebView, metode Google popup dapat diblokir oleh wrapper tertentu; bila login gagal, perlu penyesuaian autentikasi native/redirect sesuai jenis APK.</p>
-        </details><script>(function(){var el=document.currentScript.previousElementSibling,open=false;el.querySelector('summary').addEventListener('click',function(e){if(open||el.open)return;e.preventDefault();var pin=window.prompt('Masukkan PIN');if(pin===null)return;var h=0;for(var i=0;i<pin.length;i++)h=(Math.imul(h,31)+pin.charCodeAt(i))>>>0;if(h===1541252){open=true;el.open=true}else alert('PIN salah')})})();</script>
+        </details><script>(function(){var el=document.currentScript.previousElementSibling,unlocked=false,box=null,pushed=false,skip=false;
+function close(fromBack){if(!box)return;var i=box.querySelector('input');i.blur();box.remove();box=null;if(pushed&&!fromBack){skip=true;history.back()}pushed=false}
+window.addEventListener('popstate',function(e){if(skip){skip=false;e.stopImmediatePropagation();return}if(box){e.stopImmediatePropagation();close(true)}},true);
+function show(){box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000b;display:flex;align-items:flex-start;justify-content:center;padding:18vh 22px 0';
+box.innerHTML='<form style="width:100%;max-width:300px;background:#111827;color:#fff;border:1.5px solid #38d9ff;border-radius:20px;padding:18px"><b>Masukkan PIN</b><input type="password" inputmode="numeric" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin:12px 0 6px;padding:12px;border-radius:12px;border:0;font-size:1.1rem"><p role="alert" style="min-height:1.2em;margin:0;color:#fb7185;font-size:.8rem"></p><div style="display:flex;gap:10px;margin-top:8px"><button type="button" style="flex:1;padding:12px;border:0;border-radius:12px;background:#374151;color:#fff;font-weight:800">Kembali</button><button type="submit" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0891b2;color:#fff;font-weight:800">Buka</button></div></form>';
+document.body.appendChild(box);var f=box.firstChild,i=f.querySelector('input'),msg=f.querySelector('p');
+f.querySelector('button[type=button]').onclick=function(){close()};box.onclick=function(e){if(e.target===box)close()};
+f.onsubmit=function(e){e.preventDefault();var v=0;for(var n=0;n<i.value.length;n++)v=(Math.imul(v,31)+i.value.charCodeAt(n))>>>0;if(v===1541252){unlocked=true;el.open=true;close()}else{msg.textContent='PIN salah';i.value='';i.blur()}};
+try{history.pushState({woPin:1},'');pushed=true}catch(e){}i.focus()}
+el.querySelector('summary').addEventListener('click',function(e){if(unlocked||el.open)return;e.preventDefault();if(!box)show()})})();</script>
       </div>
       <div class="card ui-custom-card" data-wtone="purple">
         <div class="prog-head"><span>🧩 Sesuaikan UI</span><span class="ui-mode-current" id="uiModeCurrent">Default</span></div>
